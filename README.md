@@ -1,7 +1,8 @@
 # VoiceMint Python SDK
 
 Official Python client for the VoiceMint public API: agents, knowledge bases,
-text to speech, speech to text, credits — and any other endpoint through
+text to speech, speech to text, credits, phone calls and numbers, campaigns,
+live-voice tokens — and any other endpoint through
 `client.request(...)`.
 
 - Python 3.9+, one dependency (`httpx`)
@@ -135,6 +136,84 @@ print(result["text"], result["confidence"])
 ```python
 client.credits.balance()["total_available"]
 ```
+
+### Phone calls
+
+> Placing calls needs at least one phone number on the account and
+> `agents.write`. Options marked † are **available after the phone
+> release** (MR !116 / !118 / !121): older servers ignore them.
+
+```python
+placed = client.calls.create(
+    "AGENT_ID",
+    "+919876543210",                      # E.164
+    from_number_id="NUMBER_ID",           # optional: default number otherwise
+    variables={"name": "Asha", "order_id": "A-77"},   # † fills {name}, {order_id}
+)
+call = client.calls.wait(placed["call_id"], timeout=600)
+print(call["status"], call["duration_sec"], call.get("transcript"))
+
+client.calls.get("CALL_ID")
+client.calls.list(agent_id="AGENT_ID", status="ended", date_from="2026-12-01")
+```
+
+`calls.wait` polls `GET /agents/calls/{id}` (every 3 s by default) until the
+status is `ended`, `failed`, `busy`, `no_answer` or `canceled`, and raises
+`voicemint.WaitTimeoutError` (with `.last`) when it runs out of time. Calls
+are rate-limited per account (429 → `RateLimitError`, retried automatically).
+
+### Phone numbers
+
+```python
+client.telephony.providers()          # {"items": [{"id", "can_search", "can_buy", ...}], "purchase_enabled"}
+client.numbers.list()                 # your numbers
+client.numbers.search("US", "Local", contains="415", provider="twilio")
+num = client.numbers.buy("+14155550100", provider="twilio", agent_id="AGENT_ID")
+client.numbers.assign(num["id"], "OTHER_AGENT_ID")   # or None to unassign
+client.numbers.release(num["id"])
+```
+
+`search` and `buy` answer 403 unless number purchase is enabled for the
+platform (`purchase_enabled`). Buying spends real money on the platform's
+provider account.
+
+### Campaigns
+
+```python
+campaign = client.campaigns.create(
+    "contacts.csv",                       # path, bytes, open file or (name, bytes) tuple
+    {
+        "name": "Renewals",
+        "agent_id": "AGENT_ID",
+        "concurrency": 3,
+        "window": {"timezone": "Asia/Kolkata", "start": "10:00", "end": "18:00", "days": [0, 1, 2, 3, 4]},
+        "retry": {"max_attempts": 2, "delay_minutes": 30},
+    },
+)
+client.campaigns.action(campaign["id"], "start")    # start | pause | resume | cancel
+client.campaigns.get(campaign["id"])
+client.campaigns.list(status="running")
+client.campaigns.contacts(campaign["id"], status="failed")
+```
+
+`campaigns.preview(file)` validates a CSV without saving it. CSV columns
+become `{variables}` in the agent's prompt.
+
+### Live voice tokens (for browsers and the widget)
+
+A browser must never see your secret key. Your server mints a single-use,
+60-second live-session token and hands it to the page — this is the token
+endpoint the [`@voicemint/widget`](../widget/README.md) calls:
+
+```python
+# e.g. FastAPI
+@app.post("/voicemint-token")
+def voicemint_token(body: dict, user=Depends(current_user)):
+    return client.live_sessions.create(body["agent_id"], variables={"name": user.first_name})  # † variables
+    # -> {"ws_url", "token", "expires_at", "expires_in", "subprotocol"}
+```
+
+Check that the signed-in user may talk to that agent before minting.
 
 ### Any other endpoint
 

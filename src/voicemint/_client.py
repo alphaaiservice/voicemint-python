@@ -173,13 +173,29 @@ class VoiceMint(_BaseClient):
         self._http = http_client or httpx.Client(timeout=timeout)
         self._sleep = time.sleep
 
-        from .resources import Agents, Credits, Knowledge, SpeechToText, TextToSpeech
+        from .resources import (
+            Agents,
+            Calls,
+            Campaigns,
+            Credits,
+            Knowledge,
+            LiveSessions,
+            Numbers,
+            SpeechToText,
+            Telephony,
+            TextToSpeech,
+        )
 
         self.agents = Agents(self)
         self.knowledge = Knowledge(self)
         self.text_to_speech = TextToSpeech(self)
         self.speech_to_text = SpeechToText(self)
         self.credits = Credits(self)
+        self.calls = Calls(self)
+        self.numbers = Numbers(self)
+        self.telephony = Telephony(self)
+        self.campaigns = Campaigns(self)
+        self.live_sessions = LiveSessions(self)
 
     def request(
         self,
@@ -276,9 +292,14 @@ class AsyncVoiceMint(_BaseClient):
 
         from .resources import (
             AsyncAgents,
+            AsyncCalls,
+            AsyncCampaigns,
             AsyncCredits,
             AsyncKnowledge,
+            AsyncLiveSessions,
+            AsyncNumbers,
             AsyncSpeechToText,
+            AsyncTelephony,
             AsyncTextToSpeech,
         )
 
@@ -287,6 +308,11 @@ class AsyncVoiceMint(_BaseClient):
         self.text_to_speech = AsyncTextToSpeech(self)
         self.speech_to_text = AsyncSpeechToText(self)
         self.credits = AsyncCredits(self)
+        self.calls = AsyncCalls(self)
+        self.numbers = AsyncNumbers(self)
+        self.telephony = AsyncTelephony(self)
+        self.campaigns = AsyncCampaigns(self)
+        self.live_sessions = AsyncLiveSessions(self)
 
     async def request(
         self,

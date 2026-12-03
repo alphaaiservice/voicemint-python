@@ -9,6 +9,12 @@ them for editors and type checkers. Sources (on the backend):
   ``backend/app/services/agents/knowledge/schemas.py``
 - CreditBalance: ``backend/app/schemas/credits.py`` (CreditBalanceResponse)
 - Transcription: ``backend/app/schemas/speech_to_text.py`` (TranscriptionResult)
+- CallCreated: ``backend/app/services/agents/outbound_calls.py`` (place_call)
+- Call, CallSummary, PhoneNumber: ``backend/app/services/agents/call_logs.py``
+  (call_summary, get_call, number_view); statuses in
+  ``backend/app/api/endpoints/agents/calls.py`` (CallStatus)
+- Campaign settings: ``backend/app/services/agents/campaigns.py`` (CampaignSettings)
+- LiveSessionToken: ``backend/app/core/api_key_ws.py`` (mint_for_request)
 """
 
 from __future__ import annotations
@@ -148,3 +154,115 @@ class Transcription(TypedDict, total=False):
     quality_score: Optional[float]
     provider: Optional[str]
     history_id: Optional[str]
+
+
+# ── phone calls, numbers, campaigns, live sessions (0.2.0) ──────────────────
+
+
+class CallCreated(TypedDict, total=False):
+    call_id: str
+    status: str
+    agent_id: str
+    to_number: str
+    from_number: str
+    credits_reserved: int
+
+
+class CallSummary(TypedDict, total=False):
+    id: str
+    direction: Optional[str]  # "inbound" | "outbound"
+    status: str  # initiating | ringing | in_progress | transferring | ended | failed | busy | no_answer | canceled
+    agent_id: Optional[str]
+    agent_name: Optional[str]
+    from_number: Optional[str]
+    to_number: Optional[str]
+    purpose: Optional[str]
+    campaign_id: Optional[str]
+    contact_name: Optional[str]
+    started_at: Optional[str]
+    answered_at: Optional[str]
+    ended_at: Optional[str]
+    duration_sec: float
+    billable_minutes: int
+    end_reason: Optional[str]
+    has_recording: bool
+
+
+class Call(CallSummary, total=False):
+    transcript: List[Dict[str, Any]]  # {speaker, text, at_seconds}
+    dispositions: List[Dict[str, Any]]  # {name, values, error, created_at}
+    recording: Optional[Dict[str, Any]]
+    metadata: Dict[str, Any]
+
+
+class CallList(TypedDict):
+    items: List[CallSummary]
+    total: int
+
+
+class PhoneNumber(TypedDict, total=False):
+    id: str
+    number: str
+    friendly_name: Optional[str]
+    provider: Optional[str]
+    status: str
+    agent_id: Optional[str]
+    agent_name: Optional[str]
+    after_hours_agent_id: Optional[str]
+    timezone: Optional[str]
+    created_at: Optional[str]
+
+
+class NumberList(TypedDict):
+    items: List[PhoneNumber]
+    purchase_enabled: bool
+
+
+class AvailableNumbers(TypedDict, total=False):
+    items: List[Dict[str, Any]]
+
+
+class ReleasedNumber(TypedDict, total=False):
+    released_at_provider: bool
+
+
+class TelephonyProvider(TypedDict, total=False):
+    id: str
+    can_search: bool
+    can_buy: bool
+    can_release: bool
+    can_call: bool
+    note: Optional[str]
+
+
+class ProviderList(TypedDict):
+    items: List[TelephonyProvider]
+    purchase_enabled: bool
+
+
+class Campaign(TypedDict, total=False):
+    id: str
+    name: str
+    agent_id: str
+    status: str  # draft | scheduled | running | paused | completed | cancelled
+
+
+class CampaignList(TypedDict):
+    items: List[Campaign]
+    total: int
+
+
+class CampaignPreview(TypedDict, total=False):
+    valid: int
+    sample: List[Dict[str, Any]]
+    max_contacts: int
+    estimated_credits: int
+    credits_per_minute: int
+
+
+class LiveSessionToken(TypedDict):
+    ws_url: str
+    token: str  # vm_lst_..., single use, 60 s
+    expires_at: str
+    expires_in: int
+    subprotocol: str  # "voicemint.live"

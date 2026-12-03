@@ -16,7 +16,7 @@ from ._errors import (
     VoiceMintError,
 )
 from ._version import __version__
-from .resources import AudioResponse
+from .resources import AudioResponse, WaitTimeoutError
 
 __all__ = [
     "__version__",
@@ -37,4 +37,5 @@ __all__ = [
     "InternalServerError",
     "APIConnectionError",
     "APITimeoutError",
+    "WaitTimeoutError",
 ]

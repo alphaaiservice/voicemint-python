@@ -20,11 +20,11 @@ def test_sends_auth_user_agent_and_accept(make_client):
     assert "cookie" not in req.headers
 
 
-def test_version_is_0_1_0_and_matches_pyproject():
+def test_version_is_0_2_0_and_matches_pyproject():
     import pathlib
     import re
 
-    assert voicemint.__version__ == "0.1.0"
+    assert voicemint.__version__ == "0.2.0"
     pyproject = (pathlib.Path(__file__).parent.parent / "pyproject.toml").read_text()
     assert re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1) == voicemint.__version__
 
