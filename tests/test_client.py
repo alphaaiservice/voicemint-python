@@ -44,9 +44,9 @@ def test_default_base_url_is_production(monkeypatch):
 
 
 def test_base_url_from_env(monkeypatch):
-    monkeypatch.setenv("VOICEMINT_BASE_URL", "https://voicemint-api.alphaaidev.cloud/api/v1/")
+    monkeypatch.setenv("VOICEMINT_BASE_URL", "https://api.example.test/api/v1/")
     client = VoiceMint(api_key=KEY)
-    assert client.base_url == "https://voicemint-api.alphaaidev.cloud/api/v1"
+    assert client.base_url == "https://api.example.test/api/v1"
 
 
 def test_api_key_from_env(monkeypatch):

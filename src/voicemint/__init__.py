@@ -1,6 +1,6 @@
 """Official Python SDK for the VoiceMint public API."""
 
-from ._client import DEFAULT_BASE_URL, DEV_BASE_URL, AsyncVoiceMint, VoiceMint
+from ._client import DEFAULT_BASE_URL, AsyncVoiceMint, VoiceMint
 from ._errors import (
     APIConnectionError,
     APIError,
@@ -23,7 +23,6 @@ __all__ = [
     "VoiceMint",
     "AsyncVoiceMint",
     "DEFAULT_BASE_URL",
-    "DEV_BASE_URL",
     "AudioResponse",
     "VoiceMintError",
     "APIError",
