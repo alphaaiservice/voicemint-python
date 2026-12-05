@@ -1,9 +1,13 @@
 # VoiceMint Python SDK
 
-Official Python client for the VoiceMint public API: agents, knowledge bases,
-text to speech, speech to text, credits, phone calls and numbers, campaigns,
-live-voice tokens — and any other endpoint through
-`client.request(...)`.
+Official Python client for the VoiceMint public API, covering every app in
+the product: **Voice Lab** (text to speech, speech to text, voice cloning,
+voice changer and effects, voice isolation, translation and dubbing, audio
+tools), **Music** (tracks and songs), **Video**, **Image**, **Meet** and
+**Agents** (agents, knowledge bases, phone calls and numbers, campaigns,
+live-voice tokens) — and any other endpoint through `client.request(...)`.
+[API-COVERAGE.md](API-COVERAGE.md) lists every endpoint a key can call and
+the method that wraps it.
 
 - Python 3.9+, one dependency (`httpx`)
 - Sync (`VoiceMint`) and asyncio (`AsyncVoiceMint`) clients
@@ -218,6 +222,100 @@ def voicemint_token(body: dict, user=Depends(current_user)):
 
 Check that the signed-in user may talk to that agent before minting.
 
+### Voice Lab: cloned voices
+
+```python
+voice = client.voices.clone("my-voice.wav", "Asha", description="warm, Hindi")
+audio = client.voices.speak(voice["voice_id"], "Namaste! Welcome back.")
+audio.write_to_file("asha.mp3")
+
+client.voices.list(status="completed")
+client.voices.catalog()            # premade voices by category
+```
+
+### Voice Lab: translation and dubbing
+
+```python
+client.translation.text("Your order has shipped", "hi")["translated_text"]
+
+dubbed = client.translation.audio("support-call.mp3", "es", source_language="en")
+dubbed.write_to_file("support-call.es.mp3")
+
+job = client.translation.create_audio_job("lecture.mp3", "ta")
+client.translation.wait_job(job["job_id"])          # polls with backoff
+result = client.translation.job_result(job["job_id"])
+
+client.translation.dub("promo.mp3", "hi", "en").write_to_file("promo.hi.wav")
+```
+
+### Voice Lab: voice changer, isolation and audio tools
+
+```python
+robot = client.audio.apply_effects("me.wav", ["robot", {"type": "pitch_shift", "parameters": {"semitones": 4}}])
+robot.write_to_file("me.robot.wav")
+
+job = client.audio.isolate("song.mp3", "vocals")       # vocals | instrumental | karaoke | stems | drums_bass
+done = client.audio.wait_job(job["jobId"])
+for track in done["result"]["tracks"]:
+    client.audio.download_track(job["jobId"], track["id"]).write_to_file(f"{track['id']}.wav")
+
+client.audio.convert("take.wav", "mp3").write_to_file("take.mp3")
+client.audio.info("take.wav")["duration"]
+```
+
+### Music
+
+```python
+track = client.music.generate("ambient", duration_seconds=30, mood="relaxed")
+client.jobs.download(track["audio_url"], "ambient.wav")
+
+song = client.music.songs.create("a monsoon love song", language="Hindi", genre="Bollywood")
+song = client.music.songs.wait(song["id"])             # renders take a few minutes
+client.jobs.download(song["audio_url"], "monsoon.mp3")
+
+client.music.generate_lyria("lofi beats for studying", variant="clip")
+```
+
+### Video and Image
+
+Generations run in the background: start one, then `jobs.wait` and
+`jobs.download` (signed storage links are fetched without your key).
+
+```python
+job = client.video.generate("a paper boat sailing down a rainy street", duration=5, aspect_ratio="9:16")
+done = client.jobs.wait(job["generation_id"], timeout=900)
+client.jobs.download(done["output_url"], "boat.mp4")
+
+img = client.image.generate("a fox in a misty forest, watercolour", width=1024, height=1024)
+done = client.jobs.wait(img["generation_id"])
+client.jobs.download(done["output_url"], "fox.png")
+
+up = client.image.edit("upscale_2x", generation_id=img["generation_id"])
+asset = client.image.upload("logo.png")
+client.image.edit("remove_bg", asset_id=asset["id"])
+
+client.video.models(), client.image.models()           # pass an id as model_id
+```
+
+`jobs.wait` raises `voicemint.JobFailedError` when a job fails or is
+cancelled and `voicemint.WaitTimeoutError` when it takes longer than
+`timeout` (the job keeps running). Video dubbing projects live under
+`client.video.dubbing` (`create_project`, `upload`, `dub`, `download`).
+
+### Meet
+
+Needs a key with `meet` permissions.
+
+```python
+personas = client.meet.personas(search="doctor")
+expert = client.meet.experts.create(
+    category_id="health", character_id="<persona id>", name="Dr Rao", expertise="Nutrition"
+)
+meet = client.meet.experts.start_session(expert["id"])
+client.meet.meets.add_source(meet["id"], url="https://example.com/diet-guide")
+token = client.meet.meets.create_live_session(meet["id"])   # hand this to the browser
+```
+
 ### Any other endpoint
 
 Everything in the API reference is reachable with `request`:
@@ -298,8 +396,8 @@ retries.
 ## Development
 
 ```bash
-cd sdks/python
 pip install -e ".[dev]"
+ruff check .
 pytest -q
 ```
 

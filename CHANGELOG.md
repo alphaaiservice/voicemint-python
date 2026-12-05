@@ -1,8 +1,39 @@
 # Changelog — voicemint (Python)
 
-## Unreleased
+## 0.3.0
 
-Added: `campaigns.create_from_contacts` (JSON contacts with per-contact
+The SDK moved to its own repository (github.com/alphaaiservice/voicemint-python)
+and is MIT licensed.
+
+Added, on both `VoiceMint` and `AsyncVoiceMint` — every app in the product,
+not only Agents (see API-COVERAGE.md for each endpoint):
+
+- `voices`: `list`, `get`, `clone`, `delete`, `speak`, `catalog` (Voice Lab
+  voice cloning and the voice catalogue).
+- `translation`: `text`, `audio`, `detect_language`, `languages`,
+  `create_audio_job`, `get_job`, `job_result`, `list_jobs`, `delete_job`,
+  `wait_job`, `dub`.
+- `audio`: `isolate`, `get_job`, `cancel_job`, `wait_job`,
+  `download_track`, `isolation_presets`, `effects`, `apply_effects` (voice
+  changer), `process`, `convert`, `info`, `formats`.
+- `music`: `generate`, `generate_lyria`, `history`, `get_history_entry`,
+  `delete_history_entry`; `music.songs`: `create`, `list`, `get`,
+  `delete`, `job`, `wait`.
+- `video`: `generate`, `models`, `create_extended`, `extended_status`;
+  `video.dubbing`: `create_project`, `list_projects`, `get_project`,
+  `delete_project`, `upload`, `dub`, `download`.
+- `image`: `generate`, `edit` (image tools), `upload`, `models`.
+- `jobs`: `get`, `status`, `list`, `cancel`, `retry`, `delete`, `wait`
+  (backoff + timeout), `download` (sends the key only to the API host).
+- `meet`: `personas`, `categories`; `meet.experts`: `list`, `get`,
+  `create`, `update`, `delete`, `start_session`, `sessions`; `meet.meets`:
+  `list`, `create`, `get`, `update`, `delete`, `end`, `claims`,
+  `add_source`, `remove_source`, `set_questions`, `create_live_session`.
+- `voicemint.JobFailedError`; `AudioResponse.headers` (every response
+  header); `ISOLATION_PRESETS`, `IMAGE_TOOLS`.
+- CI on Python 3.9-3.13 (ruff, pytest, build).
+
+Also in this release: `campaigns.create_from_contacts` (JSON contacts with per-contact
 variables / language / timezone), `campaigns.add_contacts` (append), both
 with `idempotency_key`; `campaigns.ab_results`, `campaigns.promote`; the
 `skip-next` campaign action.
