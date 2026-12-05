@@ -16,7 +16,7 @@ from ._errors import (
     VoiceMintError,
 )
 from ._version import __version__
-from .resources import AudioResponse, WaitTimeoutError
+from .resources import IMAGE_TOOLS, ISOLATION_PRESETS, AudioResponse, JobFailedError, WaitTimeoutError
 
 __all__ = [
     "__version__",
@@ -38,4 +38,7 @@ __all__ = [
     "APIConnectionError",
     "APITimeoutError",
     "WaitTimeoutError",
+    "JobFailedError",
+    "ISOLATION_PRESETS",
+    "IMAGE_TOOLS",
 ]

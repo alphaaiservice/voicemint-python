@@ -175,15 +175,23 @@ class VoiceMint(_BaseClient):
 
         from .resources import (
             Agents,
+            Audio,
             Calls,
             Campaigns,
             Credits,
+            Image,
+            Jobs,
             Knowledge,
             LiveSessions,
+            Meet,
+            Music,
             Numbers,
             SpeechToText,
             Telephony,
             TextToSpeech,
+            Translation,
+            Video,
+            Voices,
         )
 
         self.agents = Agents(self)
@@ -196,6 +204,15 @@ class VoiceMint(_BaseClient):
         self.telephony = Telephony(self)
         self.campaigns = Campaigns(self)
         self.live_sessions = LiveSessions(self)
+        # Voice Lab, Music, Video, Image, Meet (0.3.0)
+        self.voices = Voices(self)
+        self.translation = Translation(self)
+        self.audio = Audio(self)
+        self.music = Music(self)
+        self.video = Video(self)
+        self.image = Image(self)
+        self.jobs = Jobs(self)
+        self.meet = Meet(self)
 
     def request(
         self,
@@ -292,15 +309,23 @@ class AsyncVoiceMint(_BaseClient):
 
         from .resources import (
             AsyncAgents,
+            AsyncAudio,
             AsyncCalls,
             AsyncCampaigns,
             AsyncCredits,
+            AsyncImage,
+            AsyncJobs,
             AsyncKnowledge,
             AsyncLiveSessions,
+            AsyncMeet,
+            AsyncMusic,
             AsyncNumbers,
             AsyncSpeechToText,
             AsyncTelephony,
             AsyncTextToSpeech,
+            AsyncTranslation,
+            AsyncVideo,
+            AsyncVoices,
         )
 
         self.agents = AsyncAgents(self)
@@ -313,6 +338,15 @@ class AsyncVoiceMint(_BaseClient):
         self.telephony = AsyncTelephony(self)
         self.campaigns = AsyncCampaigns(self)
         self.live_sessions = AsyncLiveSessions(self)
+        # Voice Lab, Music, Video, Image, Meet (0.3.0)
+        self.voices = AsyncVoices(self)
+        self.translation = AsyncTranslation(self)
+        self.audio = AsyncAudio(self)
+        self.music = AsyncMusic(self)
+        self.video = AsyncVideo(self)
+        self.image = AsyncImage(self)
+        self.jobs = AsyncJobs(self)
+        self.meet = AsyncMeet(self)
 
     async def request(
         self,

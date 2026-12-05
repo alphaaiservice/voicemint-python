@@ -28,3 +28,32 @@ class SyncResource:
 class AsyncResource:
     def __init__(self, client: "AsyncVoiceMint") -> None:
         self._client = client
+
+
+def form_bool(value: Any) -> Any:
+    """Multipart form fields are text: ``True`` -> ``"true"``."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return value
+
+
+def form(**kwargs: Any) -> Dict[str, Any]:
+    """Form fields that were given, as strings (booleans as true/false,
+    numbers as text)."""
+    out: Dict[str, Any] = {}
+    for key, value in kwargs.items():
+        if value is None:
+            continue
+        value = form_bool(value)
+        out[key] = value if isinstance(value, str) else str(value)
+    return out
+
+
+def json_text(value: Any) -> Any:
+    """A JSON-encoded form field (the API parses it with json.loads); a
+    string is sent as is."""
+    import json
+
+    if value is None or isinstance(value, str):
+        return value
+    return json.dumps(value)

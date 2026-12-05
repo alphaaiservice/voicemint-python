@@ -266,3 +266,88 @@ class LiveSessionToken(TypedDict):
     expires_at: str
     expires_in: int
     subprotocol: str  # "voicemint.live"
+
+
+# ── Voice Lab, Music, Video, Image (0.3.0) ──────────────────────────────────
+
+
+class ClonedVoice(TypedDict, total=False):
+    id: str
+    name: str
+    description: Optional[str]
+    type: str  # "instant" | "basic" | "advanced" | "professional" | "realtime"
+    status: str  # "pending" | "processing" | "training" | "completed" | "failed" | "cancelled"
+    quality: str
+    creator_id: str
+    created_at: str
+    updated_at: str
+    training_progress: float
+    audio_samples: List[Dict[str, Any]]
+    voice_characteristics: Dict[str, Any]
+
+
+class VoiceCatalog(TypedDict, total=False):
+    categories: Dict[str, Any]
+    total_voices: int
+    providers_available: List[str]
+
+
+class TranslationJob(TypedDict, total=False):
+    job_id: str
+    status: str  # "pending" | "processing" | "completed" | "failed"
+    progress: int
+    current_step: Optional[str]
+    source_text: Optional[str]
+    translated_text: Optional[str]
+    translated_audio_url: Optional[str]
+    error: Optional[str]
+    created_at: str
+    updated_at: str
+    completed_at: Optional[str]
+
+
+class MusicTrack(TypedDict, total=False):
+    track_id: str
+    audio_url: str
+    preview_url: str
+    style: str
+    duration_seconds: float
+    metadata: Dict[str, Any]
+    generation_time_ms: int
+    credits_used: int
+    created_at: str
+
+
+class Song(TypedDict, total=False):
+    id: int
+    title: str
+    prompt: str
+    lyrics: Optional[str]
+    language: str
+    genre: str
+    mood: Optional[str]
+    status: str  # "generating_music" | "completed" | "failed" ...
+    audio_url: Optional[str]
+    cover_url: Optional[str]
+    duration: Optional[float]
+    music_job_id: Optional[str]
+    created_at: str
+
+
+class GenerationCreated(TypedDict, total=False):
+    generation_id: str
+    status: str
+    message: str
+    estimated_time: Optional[int]
+    credits_estimated: int
+
+
+class GenerationStatus(TypedDict, total=False):
+    generation_id: str
+    status: str  # "pending" | "processing" | "completed" | "failed" | "cancelled"
+    progress: int
+    output_url: Optional[str]
+    thumbnail_url: Optional[str]
+    error_message: Optional[str]
+    processing_time_seconds: Optional[float]
+    metadata: Dict[str, Any]

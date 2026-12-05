@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, Mapping, Optional, Union
 
 import httpx
@@ -29,7 +29,8 @@ STT_PATH = "/speech-to-text/transcribe"
 
 @dataclass
 class AudioResponse:
-    """Audio returned by text-to-speech."""
+    """Audio returned by the API (text to speech, cloned voices, effects,
+    translation, dubbing, audio processing)."""
 
     content: bytes
     content_type: str
@@ -38,6 +39,9 @@ class AudioResponse:
     #: Generation time in seconds as reported by the server (``X-Audio-Duration``).
     duration: Optional[float] = None
     history_entry_id: Optional[str] = None
+    #: Every response header (lower-case names), e.g. ``x-history-id`` or
+    #: ``x-processed-url`` from voice effects.
+    headers: Dict[str, str] = field(default_factory=dict)
 
     def write_to_file(self, path: Union[str, "os.PathLike[str]"]) -> None:
         with open(path, "wb") as fh:
@@ -51,6 +55,7 @@ class AudioResponse:
             audio_url=response.headers.get("x-audio-url") or None,
             duration=_float(response.headers.get("x-audio-duration")),
             history_entry_id=response.headers.get("x-history-entry-id") or None,
+            headers={k.lower(): v for k, v in response.headers.items()},
         )
 
 
