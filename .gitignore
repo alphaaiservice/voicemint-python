@@ -1,6 +1,25 @@
-*.egg-info/
+# Python
 __pycache__/
-.pytest_cache/
-.venv/
+*.py[cod]
+*.egg-info/
+.eggs/
 build/
 dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*

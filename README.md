@@ -11,12 +11,15 @@ live-voice tokens — and any other endpoint through
 
 ## Install
 
-The SDK is not on PyPI yet; install it from the repository:
+The SDK is not on PyPI yet; install it from GitHub:
 
 ```bash
-pip install "git+ssh://git@gitlab.com/voicemint/voicemint.git#subdirectory=sdks/python"
+pip install "git+https://github.com/alphaaiservice/voicemint-python.git"
+# a specific release
+pip install "git+https://github.com/alphaaiservice/voicemint-python.git@v0.3.0"
 # or from a local checkout
-pip install ./sdks/python
+git clone https://github.com/alphaaiservice/voicemint-python.git
+pip install ./voicemint-python
 ```
 
 ## Authentication
@@ -301,3 +304,7 @@ pytest -q
 ```
 
 See `examples/quickstart.py` for an end-to-end script.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Security issues: see [SECURITY.md](SECURITY.md).
