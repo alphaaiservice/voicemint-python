@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from voicemint import APIConnectionError, InternalServerError, RateLimitError
+from voicemint import APIConnectionError, InternalServerError, NotFoundError, RateLimitError
 from voicemint._client import MAX_BACKOFF, MAX_RETRY_AFTER
 
 from .conftest import json_response
@@ -94,7 +94,7 @@ def test_429_exhausted_raises_rate_limit_error(make_client):
 
 def test_4xx_other_than_429_not_retried(make_client):
     client, mock, _ = make_client(err(404), OK)
-    with pytest.raises(Exception):
+    with pytest.raises(NotFoundError):
         client.request("GET", "/agents/missing")
     assert len(mock.requests) == 1
 

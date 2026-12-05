@@ -26,7 +26,7 @@ Issues = "https://github.com/alphaaiservice/voicemint-python/issues"
 Changelog = "https://github.com/alphaaiservice/voicemint-python/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,3 +36,12 @@ voicemint = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B008"]

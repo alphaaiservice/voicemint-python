@@ -59,7 +59,9 @@ class Numbers(SyncResource):
     ) -> PhoneNumber:
         """``POST /agents/numbers`` (201) — calls.py ``buy_number``. Spends real
         money on the platform's provider account; never retried on 5xx."""
-        return self._client.request("POST", "/agents/numbers", json=_buy_body(number, provider, agent_id, friendly_name))
+        return self._client.request(
+            "POST", "/agents/numbers", json=_buy_body(number, provider, agent_id, friendly_name)
+        )
 
     def assign(self, number_id: str, agent_id: Optional[str]) -> PhoneNumber:
         """``PATCH /agents/numbers/{number_id}`` ``{"agent_id"}`` — calls.py

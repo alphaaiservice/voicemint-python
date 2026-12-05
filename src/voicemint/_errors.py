@@ -139,8 +139,8 @@ def parse_retry_after(value: Optional[str]) -> Optional[float]:
     except ValueError:
         pass
     try:
-        from email.utils import parsedate_to_datetime
         import datetime as _dt
+        from email.utils import parsedate_to_datetime
 
         when = parsedate_to_datetime(value)
         if when.tzinfo is None:
