@@ -161,7 +161,7 @@ def test_campaigns_other_calls(make_client):
     assert at(mock.last) == ("GET", "/agents/campaigns/k1")
     client.campaigns.list(status="running")
     assert query(mock.last) == {"status": "running", "skip": "0", "limit": "50"}
-    for action in ("start", "pause", "resume", "cancel"):
+    for action in ("start", "pause", "resume", "cancel", "skip-next"):
         client.campaigns.action("k1", action)
         assert at(mock.last) == ("POST", f"/agents/campaigns/k1/{action}")
     with pytest.raises(ValueError):
@@ -170,6 +170,40 @@ def test_campaigns_other_calls(make_client):
     assert at(mock.last) == ("GET", "/agents/campaigns/k1/contacts")
     client.campaigns.delete("k1")
     assert at(mock.last) == ("DELETE", "/agents/campaigns/k1")
+
+
+def test_campaigns_from_json_contacts_with_an_idempotency_key(make_client):
+    client, mock, _ = make_client(json_response(201, {"id": "k1", "status": "draft"}))
+    contacts = [{"phone": "+919876543210", "name": "Asha", "variables": {"plan": "gold"}, "language": "hi-IN"}]
+    client.campaigns.create_from_contacts({"name": "API", "agent_id": "a1", "from_number": None}, contacts,
+                                          idempotency_key="order-77")
+    assert at(mock.last) == ("POST", "/agents/campaigns/json")
+    assert mock.last.headers["idempotency-key"] == "order-77"
+    assert mock.last_json() == {"name": "API", "agent_id": "a1", "contacts": contacts}
+
+    client.campaigns.add_contacts("k1", [{"phone": "+919876543211"}], default_country="+1")
+    assert at(mock.last) == ("POST", "/agents/campaigns/k1/contacts")
+    assert "idempotency-key" not in mock.last.headers
+    assert mock.last_json() == {"contacts": [{"phone": "+919876543211"}], "default_country": "+1"}
+
+    client.campaigns.ab_results("k1")
+    assert at(mock.last) == ("GET", "/agents/campaigns/k1/ab")
+    client.campaigns.promote("k1", "B")
+    assert at(mock.last) == ("POST", "/agents/campaigns/k1/ab/promote")
+    assert mock.last_json() == {"variant_id": "B"}
+
+
+def test_async_campaigns_from_json_contacts(make_async_client):
+    async def main():
+        client, mock, _ = make_async_client(json_response(201, {"id": "k1"}))
+        await client.campaigns.create_from_contacts({"name": "API", "agent_id": "a1"}, [{"phone": "+919876543210"}],
+                                                    idempotency_key="k")
+        assert at(mock.last) == ("POST", "/agents/campaigns/json")
+        assert mock.last.headers["idempotency-key"] == "k"
+        await client.campaigns.add_contacts("k1", [{"phone": "+919876543211"}], idempotency_key="k2")
+        assert at(mock.last) == ("POST", "/agents/campaigns/k1/contacts")
+
+    asyncio.run(main())
 
 
 # ── live sessions ────────────────────────────────────────────────────────────

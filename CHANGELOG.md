@@ -1,5 +1,12 @@
 # Changelog — voicemint (Python)
 
+## Unreleased
+
+Added: `campaigns.create_from_contacts` (JSON contacts with per-contact
+variables / language / timezone), `campaigns.add_contacts` (append), both
+with `idempotency_key`; `campaigns.ab_results`, `campaigns.promote`; the
+`skip-next` campaign action.
+
 ## 0.2.0
 
 Added (backwards compatible), on both `VoiceMint` and `AsyncVoiceMint`:
