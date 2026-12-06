@@ -20,7 +20,7 @@ from ._errors import (
 )
 from ._version import __version__
 
-DEFAULT_BASE_URL = "https://voicemint-api.alphaaiservice.com/api/v1"
+DEFAULT_BASE_URL = "https://api.voicemint.io/api/v1"
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_MAX_RETRIES = 2
 
