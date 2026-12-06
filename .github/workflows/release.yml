@@ -1,0 +1,135 @@
+name: Release
+
+# Publishes voicemint to PyPI when a tag v<version> is pushed. See RELEASING.md.
+#
+# PyPI uses trusted publishing (OIDC): there is no PyPI token in this repository.
+# The publisher registered on PyPI must match: owner alphaaiservice, repository
+# voicemint-python, workflow release.yml, environment pypi.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and check only. Publishing also needs the run to be on a tag (Use workflow from: Tags)."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Version and changelog
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+      tag: ${{ steps.gate.outputs.tag }}
+      publish: ${{ steps.gate.outputs.publish }}
+      prerelease: ${{ steps.gate.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the version, the tag and CHANGELOG.md
+        id: gate
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          code_version="$(python -c 'import re; print(re.search(r"__version__ = \"([^\"]+)\"", open("src/voicemint/_version.py").read()).group(1))')"
+          if [ "$version" != "$code_version" ]; then
+            echo "::error::pyproject.toml says $version but src/voicemint/_version.py says $code_version"
+            exit 1
+          fi
+          bash .github/scripts/release-verify.sh "$version"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+
+  ci:
+    name: CI
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build sdist and wheel
+    needs: [verify, ci]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Check the built version
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          ls dist
+          test -f "dist/voicemint-${VERSION}.tar.gz"
+          test -f "dist/voicemint-${VERSION}-py3-none-any.whl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [verify, build]
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/voicemint/${{ needs.verify.outputs.version }}/
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: GitHub Release
+    needs: [verify, publish-pypi]
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-dist
+          path: dist/
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file release-notes.md
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/*
+          else
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+              --notes-file release-notes.md "${flags[@]}" dist/*
+          fi

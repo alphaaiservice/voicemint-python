@@ -10,17 +10,41 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Alpha AI Service Pvt Ltd" }]
-keywords = ["voicemint", "tts", "speech", "voice", "agents", "sdk"]
+authors = [{ name = "Alpha AI Service Pvt Ltd", email = "developers@alphaaiservice.com" }]
+maintainers = [{ name = "Alpha AI Service Pvt Ltd", email = "developers@alphaaiservice.com" }]
+keywords = [
+    "voicemint",
+    "tts",
+    "text-to-speech",
+    "speech-to-text",
+    "speech",
+    "voice",
+    "voice-agents",
+    "agents",
+    "sdk",
+    "api-client",
+]
 dependencies = ["httpx>=0.23,<1"]
+# No "License ::" classifier: the SPDX `license` field above replaces it (PEP 639).
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 
 [project.urls]
-Homepage = "https://github.com/alphaaiservice/voicemint-python"
+Homepage = "https://docs.voicemint.io"
+Documentation = "https://docs.voicemint.io"
 Source = "https://github.com/alphaaiservice/voicemint-python"
 Issues = "https://github.com/alphaaiservice/voicemint-python/issues"
 Changelog = "https://github.com/alphaaiservice/voicemint-python/blob/main/CHANGELOG.md"
