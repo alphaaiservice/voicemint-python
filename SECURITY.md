@@ -10,6 +10,9 @@ for this repository. Include what you found, how to reproduce it and the
 SDK version. We aim to acknowledge a report within 3 working days and to
 keep you updated until it is resolved.
 
+If you cannot use GitHub's form, email **developers@alphaaiservice.com** with the subject
+"Security: voicemint-python". Do not include live secret keys in the report.
+
 ## Supported versions
 
 Security fixes are released for the latest minor version of voicemint (PyPI).
