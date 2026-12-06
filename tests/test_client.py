@@ -24,7 +24,7 @@ def test_version_is_0_3_0_and_matches_pyproject():
     import pathlib
     import re
 
-    assert voicemint.__version__ == "0.3.0"
+    assert voicemint.__version__ == "0.3.1"
     pyproject = (pathlib.Path(__file__).parent.parent / "pyproject.toml").read_text()
     assert re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1) == voicemint.__version__
 
@@ -40,7 +40,7 @@ def test_base_url_join_and_trailing_slashes(make_client):
 def test_default_base_url_is_production(monkeypatch):
     monkeypatch.delenv("VOICEMINT_BASE_URL", raising=False)
     client = VoiceMint(api_key=KEY)
-    assert client.base_url == DEFAULT_BASE_URL == "https://voicemint-api.alphaaiservice.com/api/v1"
+    assert client.base_url == DEFAULT_BASE_URL == "https://api.voicemint.io/api/v1"
 
 
 def test_base_url_from_env(monkeypatch):

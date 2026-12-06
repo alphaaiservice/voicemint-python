@@ -1,5 +1,13 @@
 # Changelog — voicemint (Python)
 
+## 0.3.1
+
+- The default base URL is now `https://api.voicemint.io/api/v1`, the
+  VoiceMint developer API address. The previous default,
+  `https://voicemint-api.alphaaiservice.com/api/v1`, still works: it serves
+  the same API, so nothing breaks if you pinned it with `base_url` or
+  `VOICEMINT_BASE_URL`.
+
 ## 0.3.0
 
 The SDK moved to its own repository (github.com/alphaaiservice/voicemint-python)

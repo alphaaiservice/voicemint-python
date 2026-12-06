@@ -57,7 +57,7 @@ as in the web app, limited to the products the key was given
 | argument | default | |
 |---|---|---|
 | `api_key` | `$VOICEMINT_API_KEY` | secret key |
-| `base_url` | `$VOICEMINT_BASE_URL` or `https://voicemint-api.alphaaiservice.com/api/v1` | override for a test environment |
+| `base_url` | `$VOICEMINT_BASE_URL` or `https://api.voicemint.io/api/v1` | override for a test environment |
 | `timeout` | `60.0` | seconds (float or `httpx.Timeout`) |
 | `max_retries` | `2` | see [Retries](#retries) |
 | `default_headers` | — | extra headers on every request |
