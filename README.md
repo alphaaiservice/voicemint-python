@@ -15,16 +15,11 @@ the method that wraps it.
 
 ## Install
 
-The SDK is not on PyPI yet; install it from GitHub:
-
 ```bash
-pip install "git+https://github.com/alphaaiservice/voicemint-python.git"
-# a specific release
-pip install "git+https://github.com/alphaaiservice/voicemint-python.git@v0.3.0"
-# or from a local checkout
-git clone https://github.com/alphaaiservice/voicemint-python.git
-pip install ./voicemint-python
+pip install voicemint
 ```
+
+The package is [`voicemint` on PyPI](https://pypi.org/project/voicemint/).
 
 ## Authentication
 
