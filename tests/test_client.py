@@ -24,7 +24,7 @@ def test_version_is_0_3_0_and_matches_pyproject():
     import pathlib
     import re
 
-    assert voicemint.__version__ == "0.3.1"
+    assert voicemint.__version__ == "0.3.2"
     pyproject = (pathlib.Path(__file__).parent.parent / "pyproject.toml").read_text()
     assert re.search(r'^version = "([^"]+)"', pyproject, re.M).group(1) == voicemint.__version__
 
