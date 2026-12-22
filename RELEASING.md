@@ -52,9 +52,9 @@ unticked publishes, which is how a failed release is retried.
 
 ### PyPI (trusted publisher)
 
-The project `voicemint` does not exist on PyPI yet, so add a **pending
-publisher** from the `alphaaiservice` organization account (Your organizations
-→ alphaaiservice → Publishing → Add a new pending publisher → GitHub):
+The project [`voicemint`](https://pypi.org/project/voicemint/) is on PyPI and
+its trusted publisher is set up (listed under the project's **Publishing**
+settings), so releases need no further setup. For reference, the publisher is:
 
 | field | value |
 |---|---|
@@ -64,8 +64,8 @@ publisher** from the `alphaaiservice` organization account (Your organizations
 | Workflow name | `release.yml` |
 | Environment name | `pypi` |
 
-The first tag push then creates the project, owned by the organization. After
-that the publisher is listed under the project's **Publishing** settings.
+If it ever has to be added again, use the project's Publishing settings →
+Add a new publisher → GitHub with these values.
 
 ## What the workflow checks
 

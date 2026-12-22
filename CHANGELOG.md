@@ -1,5 +1,10 @@
 # Changelog — voicemint (Python)
 
+## 0.3.2
+
+- README: install with `pip install voicemint` from PyPI. The previous README
+  said the package was not on PyPI yet. No code changes.
+
 ## 0.3.1
 
 - The default base URL is now `https://api.voicemint.io/api/v1`, the
